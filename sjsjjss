@@ -1,0 +1,470 @@
+-- ====================================
+-- SOUND TROLL MENU - Меню звукового троллинга
+-- Много прикольных звуков для троллинга
+-- ====================================
+
+print("[SOUND TROLL] Загрузка звукового меню...")
+
+-- Services
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local HttpService = game:GetService("HttpService")
+local SoundService = game:GetService("SoundService")
+
+-- Создаем интерфейс
+local SoundGUI = Instance.new("ScreenGui")
+SoundGUI.Name = "SoundTroll_" .. HttpService:GenerateGUID(false)
+SoundGUI.ResetOnSpawn = false
+SoundGUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+SoundGUI.Parent = game:GetService("CoreGui") or LocalPlayer:WaitForChild("PlayerGui")
+
+-- Главная кнопка
+local MainBtn = Instance.new("TextButton")
+MainBtn.Name = "SoundBtn"
+MainBtn.Text = "🔊 ЗВУКИ"
+MainBtn.Size = UDim2.new(0, 80, 0, 80)
+MainBtn.Position = UDim2.new(1, -90, 0.5, -40)
+MainBtn.BackgroundColor3 = Color3.fromRGB(30, 60, 120)
+MainBtn.TextColor3 = Color3.fromRGB(180, 220, 255)
+MainBtn.Font = Enum.Font.GothamBlack
+MainBtn.TextSize = 16
+MainBtn.BorderSizePixel = 0
+MainBtn.ZIndex = 100
+MainBtn.Parent = SoundGUI
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.CornerRadius = UDim.new(0, 12)
+BtnCorner.Parent = MainBtn
+
+local BtnStroke = Instance.new("UIStroke")
+BtnStroke.Color = Color3.fromRGB(80, 140, 200)
+BtnStroke.Thickness = 2
+BtnStroke.Parent = MainBtn
+
+-- Эффекты кнопки
+MainBtn.MouseEnter:Connect(function()
+    MainBtn.BackgroundColor3 = Color3.fromRGB(40, 80, 160)
+    MainBtn.TextColor3 = Color3.fromRGB(200, 240, 255)
+end)
+
+MainBtn.MouseLeave:Connect(function()
+    MainBtn.BackgroundColor3 = Color3.fromRGB(30, 60, 120)
+    MainBtn.TextColor3 = Color3.fromRGB(180, 220, 255)
+end)
+
+-- Основное меню
+local MainMenu = Instance.new("Frame")
+MainMenu.Name = "SoundMenu"
+MainMenu.Size = UDim2.new(0, 400, 0, 600)
+MainMenu.Position = UDim2.new(1, -420, 0.5, -300)
+MainMenu.BackgroundColor3 = Color3.fromRGB(20, 25, 40)
+MainMenu.BorderSizePixel = 0
+MainMenu.Active = true
+MainMenu.Draggable = true
+MainMenu.Visible = false
+MainMenu.ZIndex = 99
+MainMenu.Parent = SoundGUI
+
+local MenuCorner = Instance.new("UICorner")
+MenuCorner.CornerRadius = UDim.new(0, 12)
+MenuCorner.Parent = MainMenu
+
+local MenuStroke = Instance.new("UIStroke")
+MenuStroke.Color = Color3.fromRGB(60, 100, 180)
+MenuStroke.Thickness = 2
+MenuStroke.Parent = MainMenu
+
+-- Заголовок
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Text = "🔊 ЗВУКОВОЙ ТРОЛЛИНГ\n🎵 Выбери звук для запуска"
+Title.Size = UDim2.new(1, 0, 0, 70)
+Title.Position = UDim2.new(0, 0, 0, 0)
+Title.BackgroundColor3 = Color3.fromRGB(30, 40, 70)
+Title.TextColor3 = Color3.fromRGB(180, 220, 255)
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 16
+Title.TextYAlignment = Enum.TextYAlignment.Center
+Title.BorderSizePixel = 0
+Title.Parent = MainMenu
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 12)
+TitleCorner.Parent = Title
+
+-- Категории звуков
+local categories = {
+    {
+        name = "😂 СМЕШНЫЕ",
+        color = Color3.fromRGB(60, 160, 60),
+        sounds = {
+            {name = "Смех Рика", id = "rbxassetid://10824663498"},
+            {name = "Смех Роблокс", id = "rbxassetid://130785433"},
+            {name = "Смех тролля", id = "rbxassetid://5900231828"},
+            {name = "Утка", id = "rbxassetid://138081500"},
+            {name = "Майнкрафт hurt", id = "rbxassetid://3993151571"},
+            {name = "Обезьяна", id = "rbxassetid://11839483025"},
+            {name = "Бебра", id = "rbxassetid://9118462716"},
+            {name = "Дискотека", id = "rbxassetid://275699818"},
+            {name = "Рыгание", id = "rbxassetid://1125021748"},
+            {name = "Пердеж", id = "rbxassetid://10772402774"},
+        }
+    },
+    {
+        name = "👻 СТРАШНЫЕ",
+        color = Color3.fromRGB(160, 40, 40),
+        sounds = {
+            {name = "Скример", id = "rbxassetid://278709948"},
+            {name = "Дверь скрипит", id = "rbxassetid://10772419234"},
+            {name = "Гром", id = "rbxassetid://10772410196"},
+            {name = "Крик в ухо", id = "rbxassetid://10772421651"},
+            {name = "Призрак", id = "rbxassetid://10772419793"},
+            {name = "Цепь", id = "rbxassetid://10772418941"},
+            {name = "Хэллоуин", id = "rbxassetid://10772420551"},
+            {name = "Шёпот", id = "rbxassetid://10772422566"},
+            {name = "Стук в дверь", id = "rbxassetid://10772421528"},
+            {name = "Ведьма", id = "rbxassetid://10772421965"},
+        }
+    },
+    {
+        name = "🎮 ИГРОВЫЕ",
+        color = Color3.fromRGB(120, 80, 40),
+        sounds = {
+            {name = "Minecraft oof", id = "rbxassetid://3993151571"},
+            {name = "CS:GO Headshot", id = "rbxassetid://10772406863"},
+            {name = "GTA Wasted", id = "rbxassetid://10772407522"},
+            {name = "Roblox Death", id = "rbxassetid://10772406730"},
+            {name = "Fortnite Victory", id = "rbxassetid://10772407331"},
+            {name = "Mario Coin", id = "rbxassetid://10772406444"},
+            {name = "Sonic Rings", id = "rbxassetid://10772406573"},
+            {name = "Among Us Kill", id = "rbxassetid://10772406990"},
+            {name = "Minecraft Creeper", id = "rbxassetid://10772407171"},
+            {name = "COD Hitmarker", id = "rbxassetid://10772406168"},
+        }
+    },
+    {
+        name = "🎵 МУЗЫКА",
+        color = Color3.fromRGB(140, 60, 180),
+        sounds = {
+            {name = "Never Gonna Give", id = "rbxassetid://10772404177"},
+            {name = "Моцарт", id = "rbxassetid://10772404956"},
+            {name = "Гимн России", id = "rbxassetid://10772405246"},
+            {name = "Рок", id = "rbxassetid://10772404523"},
+            {name = "Джаз", id = "rbxassetid://10772404747"},
+            {name = "Техно", id = "rbxassetid://10772404408"},
+            {name = "Рэп", id = "rbxassetid://10772404304"},
+            {name = "Классика", id = "rbxassetid://10772405077"},
+            {name = "Детская", id = "rbxassetid://10772404633"},
+            {name = "Опера", id = "rbxassetid://10772404848"},
+        }
+    },
+    {
+        name = "🚨 СПЕЦЭФФЕКТЫ",
+        color = Color3.fromRGB(180, 120, 40),
+        sounds = {
+            {name = "Сирена", id = "rbxassetid://10772402887"},
+            {name = "Взрыв", id = "rbxassetid://10772403217"},
+            {name = "Выстрел", id = "rbxassetid://10772403063"},
+            {name = "Авария", id = "rbxassetid://10772403466"},
+            {name = "Пожар", id = "rbxassetid://10772403579"},
+            {name = "Полиция", id = "rbxassetid://10772403807"},
+            {name = "Скотч", id = "rbxassetid://10772403935"},
+            {name = "Звонок", id = "rbxassetid://10772403694"},
+            {name = "Будильник", id = "rbxassetid://10772403754"},
+            {name = "Радио", id = "rbxassetid://10772404014"},
+        }
+    },
+    {
+        name = "🎤 МЕМЫ",
+        color = Color3.fromRGB(180, 60, 180),
+        sounds = {
+            {name = "Брат за брата", id = "rbxassetid://10772407876"},
+            {name = "Опачки", id = "rbxassetid://10772408011"},
+            {name = "Эххх", id = "rbxassetid://10772408166"},
+            {name = "Ну что", id = "rbxassetid://10772408326"},
+            {name = "Давай до свидания", id = "rbxassetid://10772408489"},
+            {name = "Йоу", id = "rbxassetid://10772408648"},
+            {name = "Бебрааа", id = "rbxassetid://10772408799"},
+            {name = "А может не надо", id = "rbxassetid://10772408956"},
+            {name = "Кринж", id = "rbxassetid://10772409126"},
+            {name = "База", id = "rbxassetid://10772409283"},
+        }
+    }
+}
+
+-- Создаем вкладки категорий
+local TabButtons = Instance.new("Frame")
+TabButtons.Name = "TabButtons"
+TabButtons.Size = UDim2.new(1, -20, 0, 40)
+TabButtons.Position = UDim2.new(0, 10, 0, 80)
+TabButtons.BackgroundTransparency = 1
+TabButtons.Parent = MainMenu
+
+-- Создаем контейнер для звуков
+local SoundsScroll = Instance.new("ScrollingFrame")
+SoundsScroll.Name = "SoundsScroll"
+SoundsScroll.Size = UDim2.new(1, -20, 1, -150)
+SoundsScroll.Position = UDim2.new(0, 10, 0, 130)
+SoundsScroll.BackgroundTransparency = 1
+SoundsScroll.BorderSizePixel = 0
+SoundsScroll.ScrollBarThickness = 5
+SoundsScroll.ScrollBarImageColor3 = Color3.fromRGB(80, 140, 200)
+SoundsScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+SoundsScroll.Parent = MainMenu
+
+-- Функция создания кнопки звука
+local function CreateSoundButton(soundInfo, yOffset, categoryColor)
+    local soundBtn = Instance.new("TextButton")
+    soundBtn.Name = "Sound_" .. soundInfo.name
+    soundBtn.Text = "▶ " .. soundInfo.name
+    soundBtn.Size = UDim2.new(1, 0, 0, 40)
+    soundBtn.Position = UDim2.new(0, 0, 0, yOffset)
+    soundBtn.BackgroundColor3 = Color3.fromRGB(40, 50, 80)
+    soundBtn.TextColor3 = Color3.fromRGB(200, 220, 255)
+    soundBtn.Font = Enum.Font.Gotham
+    soundBtn.TextSize = 14
+    soundBtn.TextXAlignment = Enum.TextXAlignment.Left
+    soundBtn.TextPadding = UDim.new(0, 15)
+    soundBtn.AutoButtonColor = false
+    
+    local soundCorner = Instance.new("UICorner")
+    soundCorner.CornerRadius = UDim.new(0, 6)
+    soundCorner.Parent = soundBtn
+    
+    local soundStroke = Instance.new("UIStroke")
+    soundStroke.Color = categoryColor
+    soundStroke.Thickness = 1
+    soundStroke.Parent = soundBtn
+    
+    -- Эффект при наведении
+    soundBtn.MouseEnter:Connect(function()
+        soundBtn.BackgroundColor3 = Color3.fromRGB(60, 70, 110)
+        soundBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    end)
+    
+    soundBtn.MouseLeave:Connect(function()
+        soundBtn.BackgroundColor3 = Color3.fromRGB(40, 50, 80)
+        soundBtn.TextColor3 = Color3.fromRGB(200, 220, 255)
+    end)
+    
+    -- Воспроизведение звука
+    soundBtn.MouseButton1Click:Connect(function()
+        print("[SOUND] Воспроизведение: " .. soundInfo.name)
+        
+        -- Проигрываем для всех игроков
+        for _, player in pairs(Players:GetPlayers()) do
+            if player.Character then
+                local head = player.Character:FindFirstChild("Head")
+                if head then
+                    -- Создаем звук
+                    local sound = Instance.new("Sound")
+                    sound.SoundId = soundInfo.id
+                    sound.Volume = 2
+                    sound.Parent = head
+                    
+                    -- Проигрываем
+                    sound:Play()
+                    
+                    -- Удаляем после окончания
+                    sound.Ended:Connect(function()
+                        sound:Destroy()
+                    end)
+                    
+                    -- Автоудаление через 30 секунд
+                    game:GetService("Debris"):AddItem(sound, 30)
+                end
+            end
+        end
+        
+        -- Уведомление в чат
+        game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync(
+            "🔊 ВКЛЮЧЕН ЗВУК: " .. soundInfo.name
+        )
+        
+        -- Анимация кнопки
+        soundBtn.Text = "🔊 ИГРАЕТ..."
+        soundBtn.BackgroundColor3 = categoryColor
+        wait(2)
+        soundBtn.Text = "▶ " .. soundInfo.name
+        soundBtn.BackgroundColor3 = Color3.fromRGB(40, 50, 80)
+    end)
+    
+    soundBtn.Parent = SoundsScroll
+    
+    return soundBtn
+end
+
+-- Функция показа категории
+local function ShowCategory(categoryIndex)
+    -- Очищаем список
+    for _, child in pairs(SoundsScroll:GetChildren()) do
+        if child:IsA("TextButton") then
+            child:Destroy()
+        end
+    end
+    
+    -- Показываем звуки выбранной категории
+    local category = categories[categoryIndex]
+    local yOffset = 0
+    
+    for i, soundInfo in ipairs(category.sounds) do
+        CreateSoundButton(soundInfo, yOffset, category.color)
+        yOffset = yOffset + 45
+    end
+    
+    -- Обновляем размер канваса
+    SoundsScroll.CanvasSize = UDim2.new(0, 0, 0, yOffset)
+    
+    -- Обновляем заголовок
+    Title.Text = "🔊 ЗВУКОВОЙ ТРОЛЛИНГ\n🎵 " .. category.name
+end
+
+-- Создаем кнопки категорий
+local function CreateCategoryTabs()
+    local tabWidth = 380 / #categories
+    
+    for i, category in ipairs(categories) do
+        local tabBtn = Instance.new("TextButton")
+        tabBtn.Name = "Tab_" .. category.name
+        tabBtn.Text = category.name
+        tabBtn.Size = UDim2.new(0, tabWidth - 5, 1, 0)
+        tabBtn.Position = UDim2.new(0, (i-1) * tabWidth, 0, 0)
+        tabBtn.BackgroundColor3 = Color3.fromRGB(40, 50, 80)
+        tabBtn.TextColor3 = Color3.fromRGB(180, 220, 255)
+        tabBtn.Font = Enum.Font.GothamBold
+        tabBtn.TextSize = 12
+        tabBtn.AutoButtonColor = false
+        
+        local tabCorner = Instance.new("UICorner")
+        tabCorner.CornerRadius = UDim.new(0, 6)
+        tabCorner.Parent = tabBtn
+        
+        -- Эффект при наведении
+        tabBtn.MouseEnter:Connect(function()
+            tabBtn.BackgroundColor3 = Color3.fromRGB(50, 60, 100)
+        end)
+        
+        tabBtn.MouseLeave:Connect(function()
+            if i ~= 1 then -- Первая вкладка активна по умолчанию
+                tabBtn.BackgroundColor3 = Color3.fromRGB(40, 50, 80)
+            end
+        end)
+        
+        -- Выбор категории
+        tabBtn.MouseButton1Click:Connect(function()
+            -- Сбрасываем все вкладки
+            for _, btn in pairs(TabButtons:GetChildren()) do
+                if btn:IsA("TextButton") then
+                    btn.BackgroundColor3 = Color3.fromRGB(40, 50, 80)
+                end
+            end
+            
+            -- Активируем выбранную
+            tabBtn.BackgroundColor3 = category.color
+            ShowCategory(i)
+        end)
+        
+        tabBtn.Parent = TabButtons
+    end
+    
+    -- Активируем первую вкладку
+    if TabButtons:FindFirstChild("Tab_" .. categories[1].name) then
+        TabButtons["Tab_" .. categories[1].name].BackgroundColor3 = categories[1].color
+        ShowCategory(1)
+    end
+end
+
+-- Создаем вкладки
+CreateCategoryTabs()
+
+-- Кнопка ВКЛЮЧИТЬ ВСЕ ЗВУКИ
+local AllSoundsBtn = Instance.new("TextButton")
+AllSoundsBtn.Name = "AllSoundsBtn"
+AllSoundsBtn.Text = "💥 ВКЛЮЧИТЬ ВСЕ ЗВУКИ СРАЗУ"
+AllSoundsBtn.Size = UDim2.new(1, -20, 0, 50)
+AllSoundsBtn.Position = UDim2.new(0, 10, 1, -60)
+AllSoundsBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+AllSoundsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AllSoundsBtn.Font = Enum.Font.GothamBlack
+AllSoundsBtn.TextSize = 14
+AllSoundsBtn.AutoButtonColor = false
+AllSoundsBtn.Parent = MainMenu
+
+local AllSoundsCorner = Instance.new("UICorner")
+AllSoundsCorner.CornerRadius = UDim.new(0, 8)
+AllSoundsCorner.Parent = AllSoundsBtn
+
+-- Эффекты кнопки "Все звуки"
+AllSoundsBtn.MouseEnter:Connect(function()
+    AllSoundsBtn.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+end)
+
+AllSoundsBtn.MouseLeave:Connect(function()
+    AllSoundsBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+end)
+
+-- Функция включения всех звуков
+AllSoundsBtn.MouseButton1Click:Connect(function()
+    print("[SOUND] Включение всех звуков!")
+    
+    local soundCount = 0
+    
+    -- Проходим по всем категориям и звукам
+    for _, category in pairs(categories) do
+        for _, soundInfo in pairs(category.sounds) do
+            soundCount = soundCount + 1
+            
+            -- Запускаем каждый звук с задержкой
+            coroutine.wrap(function()
+                wait(soundCount * 0.5) -- Задержка между звуками
+                
+                -- Проигрываем для всех игроков
+                for _, player in pairs(Players:GetPlayers()) do
+                    if player.Character then
+                        local head = player.Character:FindFirstChild("Head")
+                        if head then
+                            local sound = Instance.new("Sound")
+                            sound.SoundId = soundInfo.id
+                            sound.Volume = 1
+                            sound.Parent = head
+                            sound:Play()
+                            game:GetService("Debris"):AddItem(sound, 60)
+                        end
+                    end
+                end
+            end)()
+        end
+    end
+    
+    -- Уведомление в чат
+    game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync(
+        "💥 АКТИВИРОВАН КАРАНТИН ЗВУКОВ! (" .. soundCount .. " звуков)"
+    )
+    
+    -- Анимация кнопки
+    AllSoundsBtn.Text = "💥 ВКЛЮЧЕНО! " .. soundCount .. " ЗВУКОВ"
+    wait(3)
+    AllSoundsBtn.Text = "💥 ВКЛЮЧИТЬ ВСЕ ЗВУКИ СРАЗУ"
+end)
+
+-- Управление видимостью меню
+MainBtn.MouseButton1Click:Connect(function()
+    MainMenu.Visible = not MainMenu.Visible
+end)
+
+-- Информация при запуске
+print("\n" .. string.rep("=", 50))
+print("🔊 SOUND TROLL MENU ЗАГРУЖЕН")
+print(string.rep("=", 50))
+print("📍 Ищите синюю кнопку 🔊 справа")
+print("🎵 " .. #categories .. " категорий звуков")
+print("▶ Более 60 прикольных звуков")
+print("👻 Звуки слышат ВСЕ игроки!")
+print(string.rep("=", 50))
+
+-- Автообновление при новых игроках
+Players.PlayerAdded:Connect(function(player)
+    print("[SOUND] Новый игрок для троллинга: " .. player.Name)
+end)
+
+print("\n✅ Sound menu ready! Click the 🔊 button to start trolling!")
